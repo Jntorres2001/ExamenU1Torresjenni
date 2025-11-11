@@ -1,0 +1,93 @@
+// ============================================================
+// EXAMEN PRÁCTICO U1 - SISTEMA HÍBRIDO (PARTE MONGO)
+// Alumna: Jennifer Torres
+// Archivo: 2_operaciones_mongo.mongodb
+// ============================================================
+
+// 1️ Seleccionar o crear la base de datos
+use("gastroApp");
+
+
+// 2️ Crear la colección 'platos' con validación $jsonSchema
+db.createCollection("platos", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      title: "Esquema de la colección platos",
+      required: ["nombre_plato", "precio", "id_categoria"],
+      properties: {
+        nombre_plato: { bsonType: "string" },
+        precio: { bsonType: ["double", "int", "decimal"], minimum: 0 },
+        id_categoria: { bsonType: ["double", "int", "decimal"] },
+        es_alcoholica: { bsonType: "bool" },
+        tamano_ml: { bsonType: ["double", "int"] },
+        alergenos: {
+          bsonType: "array",
+          items: { bsonType: "string" }
+        },
+        es_vegano: { bsonType: "bool" }
+      }
+    }
+  },
+  validationAction: "error"
+});
+
+
+// 3️ Insertar 3 documentos que cumplan el schema y muestren flexibilidad
+
+// --- Bebida 1 (categoria 3 = Bebidas) ---
+db.platos.insertOne({
+  nombre_plato: "Bebida 1",
+  precio: 1.75,
+  id_categoria: 3,
+  es_alcoholica: true,
+  tamano_ml: 250
+});
+
+// --- Plato Fuerte (categoria 2 = Platos Fuertes) ---
+db.platos.insertOne({
+  nombre_plato: "Plato Fuerte 1",
+  precio: 12.00,
+  id_categoria: 2,
+  alergenos: ["gluten", "lactosa"]
+});
+
+// --- Bebida 2 (categoria 3 = Bebidas) ---
+db.platos.insertOne({
+  nombre_plato: "Bebida 2",
+  precio: 3.50,
+  id_categoria: 3,
+  es_alcoholica: false,
+  tamano_ml: 350
+});
+
+
+// 4️ Operación de actualización
+// Incrementar el precio de "Bebida 1" en 0.50
+db.platos.updateOne(
+  { nombre_plato: "Bebida 1" },
+  { $inc: { precio: 0.50 } }
+);
+
+
+// 5️ Operación de lectura (find)
+// Mostrar solo las bebidas (es_alcoholica exista) y que cuesten menos de 5.00
+db.platos.find(
+  {
+    es_alcoholica: { $exists: true },
+    precio: { $lt: 5.00 }
+  },
+  {
+    nombre_plato: 1,
+    precio: 1,
+    id_categoria: 1,
+    es_alcoholica: 1,
+    tamano_ml: 1,
+    _id: 0
+  }
+).pretty();
+
+
+// 6️ Verificación 
+// Mostrar todos los platos insertados
+db.platos.find().pretty();
